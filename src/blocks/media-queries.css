@@ -29,7 +29,7 @@
   }
 }
 
-@media (max-width: 320px) {
+@media (max-width: 480px) {
   .header {
     padding: 18px;
   }
@@ -58,5 +58,47 @@
 
   .card__image {
     width: 100%;
+  }
+
+  .profile__container {
+    flex-direction: column;
+    gap: 20px;
+    padding: 36px 0;
+    text-align: center;
+  }
+
+  .profile__info {
+    width: 100%;
+    max-width: 100%;
+    align-items: center;
+  }
+
+  .profile__title-wrapper {
+    justify-content: center;
+    max-width: 100%;
+  }
+
+  .profile__add-button {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .popup__container {
+    padding: 25px 22px;
+  }
+
+  .popup__title {
+    font-size: 18px;
+    margin-bottom: 75px;
+  }
+
+  .popup__close,
+  .popup__button {
+    transition: opacity 0.3s;
+  }
+
+  .popup__close:hover,
+  .popup__button:not(.popup__button_disabled):hover {
+    opacity: 0.6;
   }
 }

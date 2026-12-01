@@ -20,7 +20,9 @@
   color: #000;
   border-radius: 10px;
   padding: 36px;
-  width: 430px;
+  width: calc(100% - 40px);
+  max-width: 430px;
+  box-sizing: border-box;
   position: relative;
 }
 
@@ -58,12 +60,13 @@
   right: -36px;
   width: 32px;
   height: 32px;
-  background: transparent url(../../images/close.svg) center/cover no-repeat;
+  background: transparent url(../images/close.svg) center/cover no-repeat;
   border: none;
   cursor: pointer;
   padding: 0;
 }
 .popup__container_type_image {
+  width: auto;
   max-width: 75vw;
   max-height: 75vh;
   background-color: transparent;
@@ -103,4 +106,10 @@
 .popup__button_disabled {
   background-color: rgba(0, 0, 0, 0.2);
   cursor: not-allowed;
+}
+
+.popup__close:hover,
+.popup__button:hover {
+  opacity: 0.6;
+  cursor: pointer;
 }

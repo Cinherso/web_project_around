@@ -1,5 +1,6 @@
 .profile {
-  width: 880px;
+  width: 100%;
+  max-width: 880px;
 }
 
 .profile__container {
@@ -18,6 +19,7 @@
 
 .profile__info {
   overflow: hidden;
+  min-width: 0;
   max-width: 500px;
   display: flex;
   flex-direction: column;
@@ -32,6 +34,7 @@
 }
 
 .profile__name {
+  min-width: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
@@ -50,6 +53,7 @@
 }
 
 .profile__add-button {
+  transition: opacity 0.3s;
   width: 150px;
   height: 50px;
   background: transparent;
@@ -63,10 +67,17 @@
 }
 
 .profile__edit-button {
+  flex-shrink: 0;
+  transition: opacity 0.3s;
   width: 24px;
   height: 24px;
   background: transparent url(../images/edit-button.png) center/cover no-repeat;
   border: 1px solid #ffffff;
   cursor: pointer;
   padding: 0;
+}
+
+.profile__edit-button:hover,
+.profile__add-button:hover {
+  opacity: 0.6;
 }
