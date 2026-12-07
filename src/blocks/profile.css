@@ -10,13 +10,31 @@
   gap: 30px;
 }
 
-.profile__avatar {
+.profile__avatar-container {
+  position: relative;
   width: 120px;
   height: 120px;
+  flex-shrink: 0;
+}
+
+.profile__avatar {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
   object-fit: cover;
 }
 
+.profile__avatar-button {
+  position: absolute;
+  inset: 0;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.8) url(../images/edit-avatar.svg) center no-repeat;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
 .profile__info {
   overflow: hidden;
   min-width: 0;
@@ -80,4 +98,9 @@
 .profile__edit-button:hover,
 .profile__add-button:hover {
   opacity: 0.6;
+}
+
+.profile__avatar-button:hover,
+.profile__avatar-button:focus-visible {
+  opacity: 1;
 }

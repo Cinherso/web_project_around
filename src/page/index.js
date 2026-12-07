@@ -4,15 +4,19 @@ import UserInfo from "../components/UserInfo.js";
 import FormValidator from "../components/FormValidator.js";
 import PopupWithImage from "../components/PopupWithImage.js";
 import PopupWithForm from "../components/PopupWithForms.js";
+import Api from "../components/Api.js";
+import PopupWithConfirmation from "../components/PopupWithConfirmation.js";
 
-const initialCards = [
-  { name: "Alaska", link: "./images/card__image-alaska.jpg" },
-  { name: "Grand Canyon", link: "./images/card__image-grand canyon.jpg" },
-  { name: "Hawaii", link: "./images/card__image-hawaii.jpg" },
-  { name: "New York", link: "./images/card__image-new york.jpg" },
-  { name: "Portland", link: "./images/card__image-portland.jpg" },
-  { name: "San Francisco", link: "./images/card__image-san francisco.jpg" },
-];
+const confirmPopup = new PopupWithConfirmation("#popup-confirm");
+confirmPopup.setEventListeners();
+
+const api = new Api({
+  baseUrl: "https://around-api.es.tripleten-services.com/v1",
+  headers: {
+    authorization: "55d835a0-16dc-482d-b248-659b74f3feee",
+    "Content-Type": "application/json",
+  },
+});
 
 const validationConfig = {
   inputSelector: ".popup__input",
@@ -37,36 +41,95 @@ function handleCardClick(name, link) {
   imagePopup.open(name, link);
 }
 
-function createCard(data) {
-  const card = new Card(data, "#card-template", handleCardClick);
-  return card.generateCard();
+function handleLikeClick(card) {
+  const request = card.isLiked()
+    ? api.removeLike(card.getId())
+    : api.addLike(card.getId());
+
+  request
+    .then((updatedCard) => card.setLikeState(updatedCard.isLiked))
+    .catch((err) => console.log(err));
 }
 
-// Tarjetas
-const cardsList = new Section(
-  {
-    items: initialCards,
-    renderer: (data) => cardsList.addItem(createCard(data)),
-  },
-  ".cards",
-);
-cardsList.renderItems();
+function handleDeleteClick(card) {
+  confirmPopup.setSubmitAction(() => {
+    api
+      .deleteCard(card.getId())
+      .then(() => {
+        card.removeCard();
+        confirmPopup.close();
+      })
+      .catch((err) => console.log(err));
+  });
+  confirmPopup.open();
+}
+
+function createCard(data) {
+  const card = new Card(
+    data,
+    "#card-template",
+    handleCardClick,
+    handleLikeClick,
+    handleDeleteClick,
+    userInfo.getUserInfo().id,
+  );
+  return card.generateCard();
+}
 
 // Usuario
 const userInfo = new UserInfo({
   nameSelector: ".profile__name",
   jobSelector: ".profile__description",
+  avatarSelector: ".profile__avatar",
 });
 
+let cardsList;
+
+api
+  .getAppInfo()
+  .then(([userData, initialCards]) => {
+    userInfo.setUserInfo({
+      name: userData.name,
+      job: userData.about,
+      avatar: userData.avatar,
+      id: userData._id,
+    });
+
+    cardsList = new Section(
+      {
+        items: initialCards,
+        renderer: (data) => cardsList.addItem(createCard(data)),
+      },
+      ".cards",
+    );
+    cardsList.renderItems();
+  })
+  .catch((err) => console.log(err));
+
 const profilePopup = new PopupWithForm("#popup-profile", (formData) => {
-  userInfo.setUserInfo({ name: formData.name, job: formData.about });
-  profilePopup.close();
+  profilePopup.renderLoading(true);
+  api
+    .updateUserInfo({ name: formData.name, about: formData.about })
+    .then((userData) => {
+      userInfo.setUserInfo({ name: userData.name, job: userData.about });
+      profilePopup.close();
+    })
+    .catch((err) => console.log(err))
+    .finally(() => profilePopup.renderLoading(false));
 });
+
 profilePopup.setEventListeners();
 
 const addCardPopup = new PopupWithForm("#popup-add-card", (formData) => {
-  cardsList.addItem(createCard({ name: formData.title, link: formData.url }));
-  addCardPopup.close();
+  addCardPopup.renderLoading(true);
+  api
+    .addCard({ name: formData.title, link: formData.url })
+    .then((cardData) => {
+      cardsList.addItem(createCard(cardData));
+      addCardPopup.close();
+    })
+    .catch((err) => console.log(err))
+    .finally(() => addCardPopup.renderLoading(false));
 });
 addCardPopup.setEventListeners();
 
@@ -88,4 +151,32 @@ editButton.addEventListener("click", () => {
 addCardButton.addEventListener("click", () => {
   addCardFormValidator.resetValidation();
   addCardPopup.open();
+});
+
+const avatarButton = document.querySelector(".profile__avatar-button");
+const avatarForm = document.querySelector('[name="edit-avatar"]');
+
+const avatarPopup = new PopupWithForm("#popup-avatar", (formData) => {
+  avatarPopup.renderLoading(true);
+  api
+    .updateAvatar(formData.avatar)
+    .then((userData) => {
+      userInfo.setUserInfo({
+        name: userData.name,
+        job: userData.about,
+        avatar: userData.avatar,
+      });
+      avatarPopup.close();
+    })
+    .catch((err) => console.log(err))
+    .finally(() => avatarPopup.renderLoading(false));
+});
+avatarPopup.setEventListeners();
+
+const avatarFormValidator = new FormValidator(validationConfig, avatarForm);
+avatarFormValidator.enableValidation();
+
+avatarButton.addEventListener("click", () => {
+  avatarFormValidator.resetValidation();
+  avatarPopup.open();
 });
